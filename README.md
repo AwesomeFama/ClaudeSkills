@@ -1,4 +1,4 @@
-# Skillit: an autonomous software factory for Claude Code
+# Claude Skills: an autonomous software factory for Claude Code
 
 A set of Claude Code skills that plan software work, hand it out to cheaper worker agents, review and merge the results, and track what's left.
 
@@ -25,7 +25,7 @@ A set of Claude Code skills that plan software work, hand it out to cheaper work
 Copy the `.claude` folder into the root of a project. It merges with an existing `.claude` folder and overwrites older copies of these files. From this folder, for example:
 
 ```powershell
-robocopy .claude "F:\Claude Code\DemiseProject\.claude" /E
+robocopy .claude "C:\Projects\MyGame\.claude" /E
 ```
 
 Restart Claude Code (or start a new session) in that project so it picks up the skills and the agent.
