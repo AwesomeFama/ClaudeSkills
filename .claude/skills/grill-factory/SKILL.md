@@ -26,21 +26,29 @@ Settle these with the user:
 
 Map the work as a **design tree**: every decision branches into the decisions that hang off it.
 
-Work the tree in **rounds**. The **frontier** is every question whose prerequisites are already settled, meaning questions you can ask *now* without guessing at answers you haven't heard yet. Ask the whole frontier in one round. Number each question and give your recommended answer. Then wait for the user's answers.
+Work the tree in **rounds**. The **frontier** is every question whose prerequisites are already settled, meaning questions you can ask *now* without guessing at answers you haven't heard yet. Ask the whole frontier in one round, each question with your recommended answer. Then wait for the user's answers. After each round, recompute the frontier. A question that depends on another question still open in the same round belongs to a later round.
+
+Ask with the **AskUserQuestion** tool, so the user answers by clicking instead of typing:
+
+- One call holds at most 4 questions. If the frontier is bigger, ask it in several calls one after another. They're all the same round, so don't recompute the frontier until the last one is answered.
+- `header`: a short label for the decision (12 characters at most).
+- `question`: the full question, self-contained and ending with "?". The user may see only the dialog, so include the context needed to answer it, briefly.
+- `options`: 2 to 4 distinct answers. Put your recommended answer **first**, with " (Recommended)" at the end of its label. Use each `description` for the trade-off. Don't add an "Other" option: the dialog adds one for free-text answers.
+- An open question with no natural choices (the goal, a wave limit) still gets your 2 or 3 best candidate answers as options. The user types their own through "Other".
+- Use `multiSelect: true` when the choices aren't mutually exclusive, such as which items are in scope.
+- When an option needs more detail than a line, such as the list of items with their Done when criteria, put it in that option's `preview`.
+
+Read the user's notes and "Other" text as part of their answer. If an answer raises something new, it goes in a later round.
+
+Keep the rounds few. Group related items into one question where you can, such as "Accept the Done when criteria for AI-1 to AI-6?", with the list in the recommended option's preview.
+
+If AskUserQuestion isn't available (for example, you're running as a subagent or non-interactively), ask the round as text instead. Number each question, give your recommendation, word the question so "yes" accepts it, and accept "yes to all":
 
 ```
 ❓ **Q1** - **<question title>**: <question body, including choices if there are any>
 
 ➡️ <your recommended answer>
-
----
-
-❓ **Q2** - ...
 ```
-
-Word each question so that "yes" accepts your recommendation. Accept "yes to all". After each round, recompute the frontier. A question that depends on another question still open in the same round belongs to a later round.
-
-Keep the rounds few. Group related items into one question where you can, such as "Done when for AI-1 to AI-6 as listed below?".
 
 **Finding facts is your job, never the user's.** When a question needs a fact from the code (what exists today, how a system behaves, which area an item belongs to), send a read-only sub-agent on Sonnet to find it, and don't ask the user. Don't wait on it: only the questions that depend on that fact wait, and you ask the rest of the frontier now.
 
@@ -58,7 +66,7 @@ Every other decision goes only in the plan.
 
 The interview is done when the frontier is empty. That means every item has a Done when, every area has a priority, every consequential decision is settled and the scope boundary is explicit.
 
-Then show a short summary (areas with item counts, the priority order, open risks) and ask the user to confirm it. Don't write the plan until they confirm.
+Then show a short summary (areas with item counts, the priority order, open risks) and ask the user to confirm it, using AskUserQuestion with the summary in a preview where it fits. Don't write the plan until they confirm.
 
 ## The plan file
 
